@@ -1,0 +1,139 @@
+{% extends "base.html" %} {% block title %}DepremAI - Türkiye Deprem Riski ve
+Konut Değerlendirme{% endblock %} {% block content %}
+<section class="hero premium-hero">
+  <div class="container">
+    <div class="hero-wrapper">
+      <div class="hero-content" data-aos="fade-up">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          Yapay Zeka Destekli
+        </div>
+        <h1>
+          Türkiye'nin<br />
+          <span class="gradient-text">Deprem Riski</span><br />
+          ve Konut Değerlendirme Sistemi
+        </h1>
+        <p class="hero-text">
+          Yaşadığınız binanın deprem riskini ve güncel konut fiyatını yapay zeka
+          ile anında öğrenin.
+        </p>
+        <div class="hero-actions">
+          <a href="/risk" class="btn btn-primary btn-glow">
+            <i class="fas fa-exclamation-triangle"></i> Risk Sorgula
+            <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="/price" class="btn btn-outline">
+            <i class="fas fa-calculator"></i> Fiyat Tahmini
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item-mini">
+            <span class="stat-number-mini">81</span>
+            <span class="stat-label-mini">İl</span>
+          </div>
+          <div class="stat-item-mini">
+            <span class="stat-number-mini">%92</span>
+            <span class="stat-label-mini">Doğruluk</span>
+          </div>
+          <div class="stat-item-mini">
+            <span class="stat-number-mini">0.3s</span>
+            <span class="stat-label-mini">Tahmin Süresi</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual" data-aos="fade-left">
+        <div class="hero-card premium-card">
+          <div class="card-header">
+            <span class="card-icon">🏠</span>
+            <span class="card-title">Anlık Değerlendirme</span>
+          </div>
+          <div class="card-body">
+            <div class="stat-row">
+              <span class="stat-label">📍 İstanbul</span>
+              <span class="stat-value risk-high">Yüksek Risk</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">📍 Ankara</span>
+              <span class="stat-value risk-low">Düşük Risk</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">📍 İzmir</span>
+              <span class="stat-value risk-high">Yüksek Risk</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">📍 Antalya</span>
+              <span class="stat-value risk-medium">Orta Risk</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="badge-success"
+              ><i class="fas fa-check-circle"></i> %92 Doğruluk</span
+            >
+            <span class="badge-info"
+              ><i class="fas fa-bolt"></i> 0.3s Tahmin</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats premium-stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item" data-aos="fade-up">
+        <div class="stat-icon">🏙️</div>
+        <div class="stat-number" data-count="81">81</div>
+        <div class="stat-label">İl</div>
+      </div>
+      <div class="stat-item" data-aos="fade-up" data-delay="100">
+        <div class="stat-icon">📊</div>
+        <div class="stat-number" data-count="64800">64.800+</div>
+        <div class="stat-label">Veri Noktası</div>
+      </div>
+      <div class="stat-item" data-aos="fade-up" data-delay="200">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-number" data-count="92">%92</div>
+        <div class="stat-label">Tahmin Başarısı</div>
+      </div>
+      <div class="stat-item" data-aos="fade-up" data-delay="300">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-number" data-count="0.3">0.3s</div>
+        <div class="stat-label">Tahmin Süresi</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features premium-features">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <h2>🚀 Premium Özellikler</h2>
+      <p>Deprem riski ve konut değerlendirme sisteminin güçlü özellikleri</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card premium" data-aos="flip-up">
+        <div class="feature-icon">🌍</div>
+        <h3>Deprem Riski Analizi</h3>
+        <p>Türkiye'nin 81 ili için anlık deprem risk seviyesi tespiti</p>
+      </div>
+      <div class="feature-card premium" data-aos="flip-up" data-delay="100">
+        <div class="feature-icon">💰</div>
+        <h3>Konut Fiyat Tahmini</h3>
+        <p>81 il için yapay zeka destekli gerçekçi konut fiyat tahmini</p>
+      </div>
+      <div class="feature-card premium" data-aos="flip-up" data-delay="200">
+        <div class="feature-icon">🗺️</div>
+        <h3>İnteraktif Harita</h3>
+        <p>Fay hatları ve risk bölgelerini harita üzerinde görüntüleme</p>
+      </div>
+      <div class="feature-card premium" data-aos="flip-up" data-delay="300">
+        <div class="feature-icon">📄</div>
+        <h3>PDF Rapor</h3>
+        <p>Detaylı risk raporu oluşturma ve indirme</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,386 @@
+{% extends "base.html" %} {% block title %}Karşılaştır - DepremAI{% endblock %}
+{% block content %}
+<section class="page-header premium-header">
+  <div class="container">
+    <h1 data-aos="fade-up">📊 Şehir Karşılaştırma</h1>
+    <p data-aos="fade-up" data-delay="100">
+      Türkiye'nin 81 ili arasında deprem riski ve konut fiyatını karşılaştırın
+    </p>
+  </div>
+</section>
+
+<section class="compare-section premium-compare">
+  <div class="container">
+    <!-- Ortak Bina Özellikleri -->
+    <div
+      class="form-card"
+      data-aos="fade-up"
+      style="margin-bottom: 24px; padding: 20px; border-radius: 12px"
+    >
+      <h3 style="margin-bottom: 16px">
+        <i class="fas fa-building"></i> Bina Özellikleri (Her İki Şehir İçin)
+      </h3>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+          gap: 14px;
+        "
+      >
+        <div class="form-group">
+          <label><i class="fas fa-vector-square"></i> Metrekare</label>
+          <input type="number" id="cmp_m2" value="100" min="20" max="500" />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-bed"></i> Oda Sayısı</label>
+          <input type="number" id="cmp_oda" value="3" min="1" max="10" />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-calendar-alt"></i> Bina Yaşı</label>
+          <input type="number" id="cmp_yas" value="10" min="0" max="100" />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-building"></i> Kat Sayısı</label>
+          <input type="number" id="cmp_kat" value="5" min="1" max="30" />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-arrow-up"></i> Bulunduğu Kat</label>
+          <input type="number" id="cmp_bkat" value="3" min="1" max="30" />
+        </div>
+      </div>
+    </div>
+
+    <div class="compare-grid" data-aos="fade-up">
+      <!-- Şehir 1 -->
+      <div class="compare-card">
+        <h3>🏙️ Şehir 1</h3>
+        <div class="compare-form">
+          <div class="form-group">
+            <label><i class="fas fa-city"></i> Şehir</label>
+            <select id="city1" class="compare-select">
+              {% for city in cities %} {% if city == "İstanbul" %}
+              <option value="{{ city }}" selected>{{ city }}</option>
+              {% else %}
+              <option value="{{ city }}">{{ city }}</option>
+              {% endif %} {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-layer-group"></i> Zemin Sınıfı</label>
+            <select id="soil1" class="compare-select">
+              <option value="A">A - Kaya</option>
+              <option value="B">B - Sıkı Kum</option>
+              <option value="C" selected>C - Kumlu</option>
+              <option value="D">D - Yumuşak</option>
+              <option value="E">E - Dolgu</option>
+            </select>
+          </div>
+        </div>
+        <div
+          id="resultCard1"
+          style="
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 10px;
+            border-left: 4px solid #ccc;
+          "
+        >
+          <div style="margin-bottom: 8px">
+            <span>⚠️ Risk Seviyesi: </span>
+            <span id="risk1" style="font-weight: 700">-</span>
+          </div>
+          <div style="margin-bottom: 8px">
+            <span>🎯 Güven Oranı: </span>
+            <span id="conf1" style="font-weight: 600">-</span>
+          </div>
+          <div>
+            <span>💰 Tahmini Fiyat: </span>
+            <span id="price1" style="font-weight: 700">-</span>
+          </div>
+        </div>
+        <div
+          id="loading1"
+          style="display: none; text-align: center; padding: 20px"
+        >
+          <i class="fas fa-spinner fa-spin fa-2x"></i>
+        </div>
+      </div>
+
+      <div class="compare-vs">
+        <span>⚔️</span>
+        <span>VS</span>
+      </div>
+
+      <!-- Şehir 2 -->
+      <div class="compare-card">
+        <h3>🏙️ Şehir 2</h3>
+        <div class="compare-form">
+          <div class="form-group">
+            <label><i class="fas fa-city"></i> Şehir</label>
+            <select id="city2" class="compare-select">
+              {% for city in cities %} {% if city == "Ankara" %}
+              <option value="{{ city }}" selected>{{ city }}</option>
+              {% else %}
+              <option value="{{ city }}">{{ city }}</option>
+              {% endif %} {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-layer-group"></i> Zemin Sınıfı</label>
+            <select id="soil2" class="compare-select">
+              <option value="A">A - Kaya</option>
+              <option value="B">B - Sıkı Kum</option>
+              <option value="C" selected>C - Kumlu</option>
+              <option value="D">D - Yumuşak</option>
+              <option value="E">E - Dolgu</option>
+            </select>
+          </div>
+        </div>
+        <div
+          id="resultCard2"
+          style="
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 10px;
+            border-left: 4px solid #ccc;
+          "
+        >
+          <div style="margin-bottom: 8px">
+            <span>⚠️ Risk Seviyesi: </span>
+            <span id="risk2" style="font-weight: 700">-</span>
+          </div>
+          <div style="margin-bottom: 8px">
+            <span>🎯 Güven Oranı: </span>
+            <span id="conf2" style="font-weight: 600">-</span>
+          </div>
+          <div>
+            <span>💰 Tahmini Fiyat: </span>
+            <span id="price2" style="font-weight: 700">-</span>
+          </div>
+        </div>
+        <div
+          id="loading2"
+          style="display: none; text-align: center; padding: 20px"
+        >
+          <i class="fas fa-spinner fa-spin fa-2x"></i>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="compare-summary"
+      data-aos="fade-up"
+      style="text-align: center; margin-top: 30px"
+    >
+      <button id="compareBtn" class="btn btn-primary btn-glow">
+        <i class="fas fa-arrows-left-right"></i> Karşılaştır
+      </button>
+
+      <div
+        id="compareResult"
+        style="
+          display: none;
+          margin-top: 20px;
+          padding: 20px;
+          border-radius: 12px;
+        "
+      >
+        <h3 style="margin-bottom: 14px; text-align: center">
+          📊 Karşılaştırma Sonucu
+        </h3>
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <span>⚠️ Risk Karşılaştırması</span>
+          <strong id="riskDiff">-</strong>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          <span>💰 Fiyat Farkı</span>
+          <strong id="priceDiff">-</strong>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; padding: 10px 0"
+        >
+          <span>🏆 Daha Güvenli Şehir</span>
+          <strong id="saferCity" style="color: #00d68f">-</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const RISK_ORDER = { Düşük: 0, Orta: 1, Yüksek: 2, "Çok Yüksek": 3 };
+  const RISK_COLORS = {
+    Düşük: "#00D68F",
+    Orta: "#FFAA44",
+    Yüksek: "#FF6B6B",
+    "Çok Yüksek": "#FF0033",
+  };
+
+  let results = [null, null];
+
+  async function fetchCityData(cityIdx) {
+    const city = document.getElementById("city" + cityIdx).value;
+    const soil = document.getElementById("soil" + cityIdx).value;
+    const m2 = parseFloat(document.getElementById("cmp_m2").value) || 100;
+    const oda = parseInt(document.getElementById("cmp_oda").value) || 3;
+    const yas = parseInt(document.getElementById("cmp_yas").value) || 10;
+    const kat = parseInt(document.getElementById("cmp_kat").value) || 5;
+    const bkat = parseInt(document.getElementById("cmp_bkat").value) || 3;
+
+    document.getElementById("resultCard" + cityIdx).style.display = "none";
+    document.getElementById("loading" + cityIdx).style.display = "block";
+
+    try {
+      const [riskRes, priceRes] = await Promise.all([
+        fetch("/api/risk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sehir: city,
+            zemin: soil,
+            yas: yas,
+            kat: kat,
+            bulundugu_kat: bkat,
+          }),
+        }).then((r) => r.json()),
+        fetch("/api/price", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sehir: city,
+            m2: m2,
+            oda: oda,
+            yas: yas,
+            zemin: soil,
+            risk_skor: 0.5,
+          }),
+        }).then((r) => r.json()),
+      ]);
+
+      document.getElementById("loading" + cityIdx).style.display = "none";
+
+      const riskLevel = riskRes.risk_level || "Bilinmiyor";
+      const color = RISK_COLORS[riskLevel] || "#FFFFFF";
+      const priceText = priceRes.price_format || "Bilinmiyor";
+
+      document.getElementById("risk" + cityIdx).textContent = riskLevel;
+      document.getElementById("risk" + cityIdx).style.color = color;
+      document.getElementById("conf" + cityIdx).textContent = riskRes.confidence
+        ? riskRes.confidence.toFixed(1) + "%"
+        : "-";
+      document.getElementById("price" + cityIdx).textContent = priceText;
+
+      const card = document.getElementById("resultCard" + cityIdx);
+      card.style.borderLeftColor = color;
+      card.style.display = "block";
+
+      results[cityIdx - 1] = {
+        city: city,
+        riskLevel: riskLevel,
+        priceNum: priceRes.price || 0,
+        priceText: priceText,
+      };
+    } catch (error) {
+      document.getElementById("loading" + cityIdx).style.display = "none";
+      alert("Hata: " + error.message);
+    }
+  }
+
+  document
+    .getElementById("compareBtn")
+    .addEventListener("click", async function () {
+      const btn = this;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hesaplanıyor...';
+
+      try {
+        await Promise.all([fetchCityData(1), fetchCityData(2)]);
+
+        const r1 = results[0];
+        const r2 = results[1];
+        if (!r1 || !r2) return;
+
+        const riskOrd1 = RISK_ORDER[r1.riskLevel] ?? 99;
+        const riskOrd2 = RISK_ORDER[r2.riskLevel] ?? 99;
+        const priceDiff = r1.priceNum - r2.priceNum;
+
+        let riskComp;
+        if (riskOrd1 < riskOrd2) {
+          riskComp =
+            r1.city +
+            " daha az riskli (" +
+            r1.riskLevel +
+            " < " +
+            r2.riskLevel +
+            ")";
+        } else if (riskOrd1 > riskOrd2) {
+          riskComp =
+            r2.city +
+            " daha az riskli (" +
+            r2.riskLevel +
+            " < " +
+            r1.riskLevel +
+            ")";
+        } else {
+          riskComp = "Her iki şehir aynı risk seviyesinde";
+        }
+
+        let priceComp;
+        if (priceDiff > 0) {
+          priceComp =
+            r1.city +
+            ", " +
+            r2.city +
+            "'dan " +
+            Math.abs(priceDiff).toLocaleString("tr-TR") +
+            " TL daha pahalı";
+        } else if (priceDiff < 0) {
+          priceComp =
+            r2.city +
+            ", " +
+            r1.city +
+            "'dan " +
+            Math.abs(priceDiff).toLocaleString("tr-TR") +
+            " TL daha pahalı";
+        } else {
+          priceComp = "Fiyatlar eşit";
+        }
+
+        let saferCity;
+        if (riskOrd1 < riskOrd2) {
+          saferCity = r1.city;
+        } else if (riskOrd1 > riskOrd2) {
+          saferCity = r2.city;
+        } else {
+          saferCity = "Eşit";
+        }
+
+        document.getElementById("riskDiff").textContent = riskComp;
+        document.getElementById("priceDiff").textContent = priceComp;
+        document.getElementById("saferCity").textContent = saferCity;
+        document.getElementById("compareResult").style.display = "block";
+      } catch (error) {
+        alert("Hata: " + error.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-arrows-left-right"></i> Karşılaştır';
+      }
+    });
+</script>
+{% endblock %}

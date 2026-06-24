@@ -1,0 +1,90 @@
+[data-theme="dark"] {
+  --bg-primary: #0a0a1a;
+  --bg-secondary: #141428;
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --bg-glass: rgba(255, 255, 255, 0.06);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.4);
+  --border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] {
+  --bg-primary: #f0f4f8;
+  --bg-secondary: #ffffff;
+  --bg-card: rgba(0, 0, 0, 0.03);
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --text-primary: #1a1a2e;
+  --text-secondary: rgba(0, 0, 0, 0.7);
+  --text-muted: rgba(0, 0, 0, 0.4);
+  --border-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+}
+
+[data-theme="light"] .navbar.scrolled {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="light"] .footer {
+  background: white;
+}
+
+[data-theme="light"] .premium-card,
+[data-theme="light"] .result-card,
+[data-theme="light"] .feature-card,
+[data-theme="light"] .stat-item,
+[data-theme="light"] .form-card,
+[data-theme="light"] .about-card,
+[data-theme="light"] .compare-card,
+[data-theme="light"] .map-card,
+[data-theme="light"] .report-card {
+  background: white;
+}
+
+[data-theme="light"] .form-group select,
+[data-theme="light"] .form-group input {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .stat-number {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .premium-result {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 107, 107, 0.05),
+    rgba(78, 205, 196, 0.02)
+  );
+}
+
+[data-theme="light"] .marker-tooltip {
+  background: white;
+}
+
+[data-theme="light"] .placeholder-card {
+  background: white;
+}
+
+[data-theme="light"] .about-card ul li {
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .developer-card {
+  background: white;
+}
+
+* {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}

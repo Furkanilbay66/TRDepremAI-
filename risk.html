@@ -1,0 +1,156 @@
+{% extends "base.html" %} {% block title %}Risk Sorgula - DepremAI{% endblock %}
+{% block content %}
+<section class="page-header premium-header">
+  <div class="container">
+    <h1 data-aos="fade-up">🌍 Deprem Riski Sorgulama</h1>
+    <p data-aos="fade-up" data-delay="100">
+      Binanızın deprem riskini yapay zeka ile öğrenin
+    </p>
+  </div>
+</section>
+
+<section class="risk-section premium-risk">
+  <div class="container">
+    <div class="risk-grid">
+      <div class="form-wrapper" data-aos="fade-right">
+        <div class="form-card">
+          <div class="form-header">
+            <h3><i class="fas fa-sliders-h"></i> Bina Bilgileri</h3>
+            <span class="form-badge">Risk Analizi</span>
+          </div>
+          <form method="POST" class="premium-form">
+            <div class="form-group">
+              <label><i class="fas fa-city"></i> Şehir</label>
+              <select name="sehir" required>
+                {% for city in cities %}
+                <option value="{{ city }}">{{ city }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-ground"></i> Zemin Sınıfı</label>
+              <select name="zemin" required>
+                {% for soil in soil_types %}
+                <option value="{{ soil }}">
+                  {{ soil }} - {{ soil_desc[soil] }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> Bina Yaşı</label>
+                <input
+                  type="number"
+                  name="yas"
+                  min="0"
+                  max="100"
+                  value="10"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label><i class="fas fa-building"></i> Kat Sayısı</label>
+                <input
+                  type="number"
+                  name="kat"
+                  min="1"
+                  max="30"
+                  value="5"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-arrow-up"></i> Bulunduğu Kat</label>
+              <input
+                type="number"
+                name="bulundugu_kat"
+                min="1"
+                max="30"
+                value="3"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-glow">
+              <i class="fas fa-exclamation-triangle"></i> Risk Analizi Yap
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="result-wrapper" data-aos="fade-left">
+        {% if result %}
+        <div
+          class="result-card premium-result"
+          style="border-left: 4px solid {{ result.risk_color }};"
+        >
+          <div class="result-header">
+            <span class="result-icon">🏠</span>
+            <h3>Risk Analiz Sonucu</h3>
+          </div>
+          <div class="result-risk">
+            <span class="risk-level" style="color: {{ result.risk_color }};">
+              {{ result.risk_level }}
+            </span>
+          </div>
+          <div class="result-details">
+            <div class="detail-item">
+              <span class="detail-label">📍 Şehir</span>
+              <span class="detail-value">{{ result.sehir }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">🏗️ Zemin</span>
+              <span class="detail-value"
+                >{{ result.zemin }} - {{ result.zemin_desc }}</span
+              >
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">📅 Bina Yaşı</span>
+              <span class="detail-value">{{ result.yas }} yıl</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">🎯 Güven</span>
+              <span class="detail-value">%{{ result.confidence }}</span>
+            </div>
+          </div>
+          <div
+            class="result-message"
+            style="background: {{ result.risk_color }}20; border: 1px solid {{ result.risk_color }};"
+          >
+            <i
+              class="fas fa-info-circle"
+              style="color: {{ result.risk_color }};"
+            ></i>
+            {{ result.message }}
+          </div>
+          <div class="result-actions">
+            <a href="/report" class="btn btn-secondary btn-block">
+              <i class="fas fa-file-pdf"></i> Rapor Oluştur
+            </a>
+          </div>
+        </div>
+        {% elif error %}
+        <div class="alert error">
+          <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+        {% else %}
+        <div class="placeholder-card premium-placeholder">
+          <div class="placeholder-icon">🔍</div>
+          <h3>Risk Sorgulama</h3>
+          <p>Bina bilgilerini girerek<br />deprem risk seviyesini öğrenin.</p>
+          <div class="placeholder-badges">
+            <span class="badge">🌍 20+ Şehir</span>
+            <span class="badge">🏗️ 5 Zemin Sınıfı</span>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

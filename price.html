@@ -1,0 +1,182 @@
+{% extends "base.html" %} {% block title %}Fiyat Tahmini - DepremAI{% endblock
+%} {% block content %}
+<section class="page-header premium-header">
+  <div class="container">
+    <h1 data-aos="fade-up">💰 Konut Fiyat Tahmini</h1>
+    <p data-aos="fade-up" data-delay="100">
+      Yapay zeka ile güncel piyasa fiyatını öğrenin
+    </p>
+  </div>
+</section>
+
+<section class="price-section premium-price">
+  <div class="container">
+    <div class="price-grid">
+      <div class="form-wrapper" data-aos="fade-right">
+        <div class="form-card">
+          <div class="form-header">
+            <h3><i class="fas fa-sliders-h"></i> Konut Bilgileri</h3>
+            <span class="form-badge">Fiyat Tahmini</span>
+          </div>
+          <form method="POST" class="premium-form">
+            <div class="form-group">
+              <label><i class="fas fa-city"></i> Şehir</label>
+              <select name="sehir" required>
+                {% for city in cities %}
+                <option value="{{ city }}">{{ city }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label><i class="fas fa-vector-square"></i> Metrekare</label>
+                <input
+                  type="number"
+                  name="m2"
+                  min="20"
+                  max="500"
+                  value="100"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label><i class="fas fa-bed"></i> Oda Sayısı</label>
+                <input
+                  type="number"
+                  name="oda"
+                  min="1"
+                  max="10"
+                  value="3"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> Bina Yaşı</label>
+                <input
+                  type="number"
+                  name="yas"
+                  min="0"
+                  max="100"
+                  value="10"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label><i class="fas fa-building"></i> Kat Sayısı</label>
+                <input
+                  type="number"
+                  name="kat"
+                  min="1"
+                  max="30"
+                  value="5"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-arrow-up"></i> Bulunduğu Kat</label>
+              <input
+                type="number"
+                name="bulundugu_kat"
+                min="1"
+                max="30"
+                value="3"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-ground"></i> Zemin Sınıfı</label>
+              <select name="zemin" required>
+                {% for soil in soil_types %}
+                <option value="{{ soil }}">
+                  {{ soil }} - {{ soil_desc[soil] }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label
+                ><i class="fas fa-exclamation-triangle"></i> Risk Skoru
+                (0-1)</label
+              >
+              <input
+                type="number"
+                name="risk_skor"
+                step="0.01"
+                min="0"
+                max="1"
+                value="0.5"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-glow">
+              <i class="fas fa-calculator"></i> Fiyatı Hesapla
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="result-wrapper" data-aos="fade-left">
+        {% if result %}
+        <div class="result-card premium-result">
+          <div class="result-header">
+            <span class="result-icon">💰</span>
+            <h3>Tahmini Fiyat</h3>
+          </div>
+          <div class="result-price">{{ result.fiyat_format }}</div>
+          <div class="result-details">
+            <div class="detail-item">
+              <span class="detail-label">📍 Şehir</span>
+              <span class="detail-value">{{ result.sehir }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">📐 Metrekare</span>
+              <span class="detail-value">{{ result.m2 }} m²</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">🛏️ Oda</span>
+              <span class="detail-value">{{ result.oda }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">📅 Yaş</span>
+              <span class="detail-value">{{ result.yas }} yıl</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">🏗️ Zemin</span>
+              <span class="detail-value">{{ result.zemin }}</span>
+            </div>
+          </div>
+          <div class="result-actions">
+            <a href="/report" class="btn btn-secondary btn-block">
+              <i class="fas fa-file-pdf"></i> Rapor Oluştur
+            </a>
+          </div>
+        </div>
+        {% elif error %}
+        <div class="alert error">
+          <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+        {% else %}
+        <div class="placeholder-card premium-placeholder">
+          <div class="placeholder-icon">📋</div>
+          <h3>Fiyat Tahmini</h3>
+          <p>Konut bilgilerini girerek<br />tahmini fiyatı öğrenin.</p>
+          <div class="placeholder-badges">
+            <span class="badge">🏠 20+ Şehir</span>
+            <span class="badge">📊 8 Özellik</span>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

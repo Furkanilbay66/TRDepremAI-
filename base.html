@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}DepremAI - Türkiye Deprem Riski ve Konut Değerlendirme{%
+      endblock %}
+    </title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/dark-mode.css') }}"
+    />
+  </head>
+  <body>
+    <div id="preloader">
+      <div class="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-text">DepremAI</div>
+      </div>
+    </div>
+
+    <nav class="navbar glass" id="navbar">
+      <div class="container">
+        <div class="nav-brand">
+          <a href="/">
+            <span class="brand-icon">🌍</span>
+            <span class="brand-text"
+              >Deprem<span class="highlight">AI</span></span
+            >
+            <span class="brand-badge">🇹🇷</span>
+          </a>
+        </div>
+
+        <ul class="nav-menu">
+          <li>
+            <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+              <i class="fas fa-home"></i> Ana Sayfa
+            </a>
+          </li>
+          <li>
+            <a
+              href="/risk"
+              class="{% if request.path == '/risk' %}active{% endif %}"
+            >
+              <i class="fas fa-exclamation-triangle"></i> Risk Sorgula
+            </a>
+          </li>
+          <li>
+            <a
+              href="/price"
+              class="{% if request.path == '/price' %}active{% endif %}"
+            >
+              <i class="fas fa-calculator"></i> Fiyat Tahmini
+            </a>
+          </li>
+          <li>
+            <a
+              href="/map"
+              class="{% if request.path == '/map' %}active{% endif %}"
+            >
+              <i class="fas fa-map-marked-alt"></i> Harita
+            </a>
+          </li>
+          <li>
+            <a
+              href="/compare"
+              class="{% if request.path == '/compare' %}active{% endif %}"
+            >
+              <i class="fas fa-arrows-left-right"></i> Karşılaştır
+            </a>
+          </li>
+          <li>
+            <a
+              href="/report"
+              class="{% if request.path == '/report' %}active{% endif %}"
+            >
+              <i class="fas fa-file-pdf"></i> Rapor
+            </a>
+          </li>
+          <li>
+            <a
+              href="/about"
+              class="{% if request.path == '/about' %}active{% endif %}"
+            >
+              <i class="fas fa-info-circle"></i> Hakkında
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-actions">
+          <button id="themeToggle" class="theme-btn">
+            <i class="fas fa-moon"></i>
+          </button>
+          <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="footer glass">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <h3>🌍 Deprem<span class="highlight">AI</span></h3>
+            <p>Türkiye'nin deprem riski ve konut değerlendirme sistemi</p>
+            <div class="footer-socials">
+              <a href="#"><i class="fab fa-github"></i></a>
+              <a href="#"><i class="fab fa-linkedin-in"></i></a>
+              <a href="#"><i class="fab fa-twitter"></i></a>
+            </div>
+          </div>
+          <div class="footer-links">
+            <h4>Hızlı Erişim</h4>
+            <ul>
+              <li>
+                <a href="/risk"
+                  ><i class="fas fa-chevron-right"></i> Risk Sorgula</a
+                >
+              </li>
+              <li>
+                <a href="/price"
+                  ><i class="fas fa-chevron-right"></i> Fiyat Tahmini</a
+                >
+              </li>
+              <li>
+                <a href="/map"
+                  ><i class="fas fa-chevron-right"></i> Deprem Haritası</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div class="footer-tech">
+            <h4>Teknolojiler</h4>
+            <ul>
+              <li><span class="tech-badge">Python</span> Flask</li>
+              <li><span class="tech-badge">ML</span> Random Forest</li>
+              <li><span class="tech-badge">AI</span> Risk Analizi</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            &copy; 2024 DepremAI - Türkiye'nin Deprem Riski ve Konut
+            Değerlendirme Sistemi
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>

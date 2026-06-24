@@ -1,0 +1,495 @@
+{% extends "base.html" %} {% block title %}Deprem Haritası - DepremAI{% endblock
+%} {% block content %}
+
+<!-- Leaflet CSS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<section class="page-header premium-header">
+  <div class="container">
+    <h1 data-aos="fade-up">🗺️ Türkiye Deprem Haritası</h1>
+    <p data-aos="fade-up" data-delay="100">
+      81 il — fay hatları ve risk bölgelerini interaktif harita üzerinde
+      görüntüleyin
+    </p>
+  </div>
+</section>
+
+<section class="map-section premium-map">
+  <div class="container">
+    <!-- Filtre Butonları -->
+    <div
+      class="map-filters"
+      data-aos="fade-up"
+      style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px"
+    >
+      <button
+        class="filter-btn active"
+        data-filter="all"
+        onclick="filterMarkers('all', this)"
+      >
+        🌍 Tüm İller (81)
+      </button>
+      <button
+        class="filter-btn"
+        data-filter="zone1"
+        onclick="filterMarkers('zone1', this)"
+      >
+        🔴 1. Derece Risk
+      </button>
+      <button
+        class="filter-btn"
+        data-filter="zone2"
+        onclick="filterMarkers('zone2', this)"
+      >
+        🟠 2. Derece Risk
+      </button>
+      <button
+        class="filter-btn"
+        data-filter="zone3"
+        onclick="filterMarkers('zone3', this)"
+      >
+        🟡 3. Derece Risk
+      </button>
+      <button
+        class="filter-btn"
+        data-filter="zone4"
+        onclick="filterMarkers('zone4', this)"
+      >
+        🟢 4. Derece Risk
+      </button>
+      <button
+        class="filter-btn active"
+        data-filter="faults"
+        onclick="toggleFaults(this)"
+      >
+        〰️ Fay Hatları
+      </button>
+    </div>
+
+    <div class="map-card" data-aos="fade-up">
+      <div
+        id="turkeyMap"
+        style="width: 100%; height: 600px; border-radius: 12px; z-index: 1"
+      ></div>
+    </div>
+
+    <!-- Efsane -->
+    <div class="legend-card" data-aos="fade-up" style="margin-top: 20px">
+      <h3>📊 Deprem Riski Göstergesi</h3>
+      <div
+        class="legend-grid"
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 12px;
+          margin-top: 12px;
+        "
+      >
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span
+            style="
+              width: 16px;
+              height: 16px;
+              border-radius: 50%;
+              background: #ff0033;
+              display: inline-block;
+              flex-shrink: 0;
+            "
+          ></span>
+          <span><strong>Çok Yüksek</strong> (≥ 0.70) — 1. Derece</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span
+            style="
+              width: 16px;
+              height: 16px;
+              border-radius: 50%;
+              background: #ff6b6b;
+              display: inline-block;
+              flex-shrink: 0;
+            "
+          ></span>
+          <span><strong>Yüksek</strong> (0.55–0.70) — 2. Derece</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span
+            style="
+              width: 16px;
+              height: 16px;
+              border-radius: 50%;
+              background: #ffaa44;
+              display: inline-block;
+              flex-shrink: 0;
+            "
+          ></span>
+          <span><strong>Orta</strong> (0.40–0.55) — 3. Derece</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span
+            style="
+              width: 16px;
+              height: 16px;
+              border-radius: 50%;
+              background: #00d68f;
+              display: inline-block;
+              flex-shrink: 0;
+            "
+          ></span>
+          <span><strong>Düşük</strong> (&lt; 0.40) — 4. Derece</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span
+            style="
+              width: 24px;
+              height: 3px;
+              background: #cc3300;
+              display: inline-block;
+              flex-shrink: 0;
+            "
+          ></span>
+          <span><strong>Fay Hatları</strong> (Ana)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span
+            style="
+              width: 24px;
+              height: 3px;
+              background: #ff6600;
+              display: inline-block;
+              flex-shrink: 0;
+              border-top: 2px dashed #ff6600;
+            "
+          ></span>
+          <span><strong>Fay Hatları</strong> (Tali)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div
+      style="
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      "
+      data-aos="fade-up"
+    >
+      <div
+        style="
+          background: var(--card-bg);
+          border-radius: 12px;
+          padding: 16px;
+          text-align: center;
+          border-top: 3px solid #ff0033;
+        "
+      >
+        <div
+          style="font-size: 1.8em; font-weight: 700; color: #ff0033"
+          id="cnt1"
+        >
+          -
+        </div>
+        <div style="font-size: 0.85em; opacity: 0.7">Çok Yüksek Riskli İl</div>
+      </div>
+      <div
+        style="
+          background: var(--card-bg);
+          border-radius: 12px;
+          padding: 16px;
+          text-align: center;
+          border-top: 3px solid #ff6b6b;
+        "
+      >
+        <div
+          style="font-size: 1.8em; font-weight: 700; color: #ff6b6b"
+          id="cnt2"
+        >
+          -
+        </div>
+        <div style="font-size: 0.85em; opacity: 0.7">Yüksek Riskli İl</div>
+      </div>
+      <div
+        style="
+          background: var(--card-bg);
+          border-radius: 12px;
+          padding: 16px;
+          text-align: center;
+          border-top: 3px solid #ffaa44;
+        "
+      >
+        <div
+          style="font-size: 1.8em; font-weight: 700; color: #ffaa44"
+          id="cnt3"
+        >
+          -
+        </div>
+        <div style="font-size: 0.85em; opacity: 0.7">Orta Riskli İl</div>
+      </div>
+      <div
+        style="
+          background: var(--card-bg);
+          border-radius: 12px;
+          padding: 16px;
+          text-align: center;
+          border-top: 3px solid #00d68f;
+        "
+      >
+        <div
+          style="font-size: 1.8em; font-weight: 700; color: #00d68f"
+          id="cnt4"
+        >
+          -
+        </div>
+        <div style="font-size: 0.85em; opacity: 0.7">Düşük Riskli İl</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+  .filter-btn {
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85em;
+    font-weight: 600;
+    background: var(--card-bg, #2a2a3e);
+    color: var(--text-primary, #ddd);
+    transition: all 0.2s;
+  }
+  .filter-btn:hover,
+  .filter-btn.active {
+    background: #e74c3c;
+    color: #fff;
+    border-color: #e74c3c;
+  }
+</style>
+
+<script>
+  const FAULT_LINES = [
+    {
+      name: "Kuzey Anadolu Fayı (KAF)",
+      color: "#cc3300",
+      dash: null,
+      coords: [
+        [41.05, 26.8],
+        [40.95, 27.8],
+        [40.85, 28.6],
+        [40.8, 29.0],
+        [40.75, 29.9],
+        [40.7, 30.6],
+        [40.7, 31.2],
+        [40.65, 32.0],
+        [40.55, 33.0],
+        [40.45, 34.0],
+        [40.35, 35.0],
+        [40.25, 36.0],
+        [40.15, 37.0],
+        [40.0, 37.8],
+        [39.9, 38.5],
+        [39.85, 39.5],
+        [39.75, 40.5],
+        [39.7, 41.3],
+        [39.65, 42.0],
+      ],
+    },
+    {
+      name: "Doğu Anadolu Fayı (DAF)",
+      color: "#cc3300",
+      dash: null,
+      coords: [
+        [36.2, 36.16],
+        [36.5, 36.6],
+        [37.0, 37.2],
+        [37.5, 37.8],
+        [37.9, 38.3],
+        [38.3, 38.8],
+        [38.7, 39.3],
+        [39.1, 39.7],
+        [39.4, 40.2],
+        [39.7, 40.7],
+        [40.0, 41.2],
+      ],
+    },
+    {
+      name: "Marmara Fayı",
+      color: "#cc3300",
+      dash: null,
+      coords: [
+        [40.8, 26.3],
+        [40.75, 27.0],
+        [40.7, 27.6],
+        [40.65, 28.2],
+        [40.68, 28.6],
+        [40.72, 29.0],
+      ],
+    },
+    {
+      name: "Büyük Menderes Fayı",
+      color: "#ff6600",
+      dash: "6,4",
+      coords: [
+        [37.85, 27.0],
+        [37.9, 27.5],
+        [37.9, 28.0],
+        [37.9, 28.5],
+        [37.95, 29.0],
+        [37.9, 29.5],
+      ],
+    },
+    {
+      name: "Gediz Grabenı",
+      color: "#ff6600",
+      dash: "6,4",
+      coords: [
+        [38.65, 26.9],
+        [38.7, 27.5],
+        [38.72, 28.1],
+        [38.75, 28.7],
+        [38.8, 29.3],
+      ],
+    },
+    {
+      name: "Van Gölü Fayı",
+      color: "#ff6600",
+      dash: "6,4",
+      coords: [
+        [38.6, 42.8],
+        [38.6, 43.2],
+        [38.55, 43.6],
+        [38.5, 44.0],
+      ],
+    },
+    {
+      name: "Erzincan-Karlıova Segmenti",
+      color: "#cc3300",
+      dash: null,
+      coords: [
+        [39.75, 39.49],
+        [39.6, 39.8],
+        [39.4, 40.2],
+        [39.2, 40.6],
+      ],
+    },
+  ];
+
+  const map = L.map("turkeyMap", { center: [39.0, 35.0], zoom: 6 });
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution:
+      '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> | DepremAI',
+    maxZoom: 18,
+  }).addTo(map);
+
+  const faultLayer = L.layerGroup();
+  FAULT_LINES.forEach((f) => {
+    L.polyline(f.coords, {
+      color: f.color,
+      weight: 3,
+      opacity: 0.85,
+      dashArray: f.dash,
+    })
+      .bindTooltip("⚠️ " + f.name, { sticky: true })
+      .addTo(faultLayer);
+  });
+  faultLayer.addTo(map);
+
+  let allMarkers = [];
+  let faultsVisible = true;
+
+  function getRiskColor(risk) {
+    if (risk >= 0.7) return "#FF0033";
+    if (risk >= 0.55) return "#FF6B6B";
+    if (risk >= 0.4) return "#FFAA44";
+    return "#00D68F";
+  }
+
+  fetch("/api/map_data")
+    .then((r) => r.json())
+    .then((cities) => {
+      let cnt1 = 0,
+        cnt2 = 0,
+        cnt3 = 0,
+        cnt4 = 0;
+      cities.forEach((city) => {
+        const color = getRiskColor(city.risk);
+        if (city.risk >= 0.7) cnt1++;
+        else if (city.risk >= 0.55) cnt2++;
+        else if (city.risk >= 0.4) cnt3++;
+        else cnt4++;
+
+        const marker = L.circleMarker([city.lat, city.lng], {
+          radius: 9,
+          fillColor: color,
+          color: "#fff",
+          weight: 1.5,
+          opacity: 1,
+          fillOpacity: 0.9,
+        });
+
+        marker.bindPopup(`
+        <div style="min-width:155px;">
+          <strong style="font-size:1.05em;">📍 ${city.name}</strong><br>
+          <div style="margin:6px 0;padding:3px 8px;background:${color};color:#fff;border-radius:6px;font-size:0.82em;font-weight:700;display:inline-block;">
+            ${city.risk_label} Risk
+          </div>
+          <table style="width:100%;margin-top:6px;font-size:0.82em;border-collapse:collapse;">
+            <tr><td>⚡ Risk Skoru</td><td style="text-align:right;font-weight:700;">${Math.round(city.risk * 100)}%</td></tr>
+            <tr><td>🗺️ Deprem Zonu</td><td style="text-align:right;">${city.zone}</td></tr>
+          </table>
+          <div style="margin-top:8px;font-size:0.78em;">
+            <a href="/risk" style="color:#e74c3c;">→ Detaylı Risk Analizi</a>
+          </div>
+        </div>
+      `);
+
+        marker._cityData = city;
+        marker.addTo(map);
+        allMarkers.push(marker);
+      });
+      document.getElementById("cnt1").textContent = cnt1;
+      document.getElementById("cnt2").textContent = cnt2;
+      document.getElementById("cnt3").textContent = cnt3;
+      document.getElementById("cnt4").textContent = cnt4;
+    })
+    .catch((err) => console.error("Harita verisi yüklenemedi:", err));
+
+  function filterMarkers(filter, btn) {
+    document
+      .querySelectorAll('.filter-btn[data-filter]:not([data-filter="faults"])')
+      .forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    allMarkers.forEach((marker) => {
+      const city = marker._cityData;
+      let show =
+        filter === "all" ||
+        (filter === "zone1" && city.zone === "1.Derece") ||
+        (filter === "zone2" && city.zone === "2.Derece") ||
+        (filter === "zone3" && city.zone === "3.Derece") ||
+        (filter === "zone4" && city.zone === "4.Derece");
+      if (show) marker.addTo(map);
+      else map.removeLayer(marker);
+    });
+  }
+
+  function toggleFaults(btn) {
+    faultsVisible = !faultsVisible;
+    if (faultsVisible) {
+      faultLayer.addTo(map);
+      btn.classList.add("active");
+    } else {
+      map.removeLayer(faultLayer);
+      btn.classList.remove("active");
+    }
+  }
+</script>
+
+{% endblock %}

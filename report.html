@@ -1,0 +1,234 @@
+{% extends "base.html" %} {% block title %}Rapor - DepremAI{% endblock %} {%
+block content %}
+<section class="page-header premium-header">
+  <div class="container">
+    <h1 data-aos="fade-up">📄 Deprem Riski Raporu</h1>
+    <p data-aos="fade-up" data-delay="100">
+      Detaylı risk analizi raporu oluşturun
+    </p>
+  </div>
+</section>
+
+<section class="report-section premium-report">
+  <div class="container">
+    <div class="report-grid" data-aos="fade-up">
+      <div class="report-card">
+        <h3>🔍 Rapor Bilgileri</h3>
+        <form id="reportForm">
+          <div class="form-group">
+            <label><i class="fas fa-city"></i> Şehir</label>
+            <select id="reportCity" name="sehir" required>
+              {% for city in cities %}
+              <option value="{{ city }}">{{ city }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-ground"></i> Zemin Sınıfı</label>
+            <select id="reportSoil" name="zemin" required>
+              <option value="A">A - Kaya</option>
+              <option value="B">B - Sıkı Kum</option>
+              <option value="C">C - Kumlu</option>
+              <option value="D">D - Yumuşak</option>
+              <option value="E">E - Dolgu</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Bina Yaşı</label>
+              <input
+                type="number"
+                id="reportAge"
+                name="yas"
+                value="10"
+                min="0"
+                max="100"
+              />
+            </div>
+            <div class="form-group">
+              <label>Kat Sayısı</label>
+              <input
+                type="number"
+                id="reportFloor"
+                name="kat"
+                value="5"
+                min="1"
+                max="30"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Bulunduğu Kat</label>
+            <input
+              type="number"
+              id="reportCurrentFloor"
+              name="bulundugu_kat"
+              value="3"
+              min="1"
+              max="30"
+            />
+          </div>
+          <button
+            type="button"
+            id="generateReportBtn"
+            class="btn btn-primary btn-block btn-glow"
+          >
+            <i class="fas fa-file-pdf"></i> Rapor Oluştur
+          </button>
+        </form>
+      </div>
+
+      <div class="report-preview" id="reportPreview">
+        <div class="preview-placeholder">
+          <div class="preview-icon">📄</div>
+          <h3>Rapor Önizlemesi</h3>
+          <p>
+            Bilgileri girdikten sonra<br />"Rapor Oluştur" butonuna tıklayın.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-actions" id="reportActions" style="display: none">
+      <button id="downloadPdfBtn" class="btn btn-success btn-glow">
+        <i class="fas fa-download"></i> PDF İndir
+      </button>
+      <a href="/risk" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Geri Dön
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const riskColors = {
+    Düşük: "#00D68F",
+    Orta: "#FFAA44",
+    Yüksek: "#FF6B6B",
+    "Çok Yüksek": "#FF0033",
+  };
+
+  let currentRisk = null;
+
+  document
+    .getElementById("generateReportBtn")
+    .addEventListener("click", function () {
+      const sehir = document.getElementById("reportCity").value;
+      const zemin = document.getElementById("reportSoil").value;
+      const yas = parseInt(document.getElementById("reportAge").value);
+      const kat = parseInt(document.getElementById("reportFloor").value);
+      const bulundugu_kat = parseInt(
+        document.getElementById("reportCurrentFloor").value,
+      );
+
+      const btn = document.getElementById("generateReportBtn");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hesaplanıyor...';
+
+      const preview = document.getElementById("reportPreview");
+      preview.innerHTML =
+        '<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Model hesaplıyor...</p></div>';
+
+      fetch("/api/risk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sehir, zemin, yas, kat, bulundugu_kat }),
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-file-pdf"></i> Rapor Oluştur';
+
+          if (data.error) {
+            preview.innerHTML = `<div class="preview-placeholder"><div class="preview-icon">❌</div><p>${data.error}</p></div>`;
+            return;
+          }
+
+          currentRisk = data;
+          const color = riskColors[data.risk_level] || "#FFAA44";
+          const soilLabels = {
+            A: "Kaya",
+            B: "Sıkı Kum",
+            C: "Kumlu",
+            D: "Yumuşak",
+            E: "Dolgu",
+          };
+
+          let riskMsg =
+            data.risk_level === "Düşük"
+              ? "Bu bina deprem riski açısından <strong>güvenlidir</strong>."
+              : data.risk_level === "Orta"
+                ? "Bu bina <strong>orta düzeyde</strong> deprem riski taşımaktadır. Periyodik kontrol önerilir."
+                : data.risk_level === "Yüksek"
+                  ? "Bu bina <strong>yüksek</strong> deprem riski taşımaktadır. Detaylı inceleme önerilir."
+                  : "Bu bina <strong>çok yüksek</strong> deprem riski taşımaktadır. Acil güçlendirme değerlendirmesi yapılmalıdır.";
+
+          preview.innerHTML = `
+        <div class="report-result" style="border-left: 4px solid ${color}; padding: 24px; background: var(--card-bg); border-radius: 12px;">
+          <h3 style="margin-bottom:20px;">📊 Rapor Özeti</h3>
+          <div class="report-item"><span class="report-label">📍 Şehir</span><span class="report-value">${data.sehir}</span></div>
+          <div class="report-item"><span class="report-label">🏗️ Zemin</span><span class="report-value">${zemin} - ${soilLabels[zemin] || zemin}</span></div>
+          <div class="report-item"><span class="report-label">📅 Bina Yaşı</span><span class="report-value">${yas} yıl</span></div>
+          <div class="report-item"><span class="report-label">🏢 Kat Sayısı</span><span class="report-value">${kat}</span></div>
+          <div class="report-item"><span class="report-label">📌 Bulunduğu Kat</span><span class="report-value">${bulundugu_kat}</span></div>
+          <div class="report-item">
+            <span class="report-label">⚠️ Risk Seviyesi</span>
+            <span class="report-value" style="color: ${color}; font-weight: 700; font-size: 1.1em;">${data.risk_level}</span>
+          </div>
+          <div class="report-item">
+            <span class="report-label">🎯 Güven Oranı</span>
+            <span class="report-value">${data.confidence ? data.confidence.toFixed(1) + "%" : "-"}</span>
+          </div>
+          <div class="report-message" style="margin-top:16px; padding:12px; background: rgba(255,255,255,0.05); border-radius:8px; font-size:0.9em;">
+            <i class="fas fa-info-circle" style="color:${color};"></i>&nbsp; ${riskMsg}
+          </div>
+        </div>`;
+
+          const actions = document.getElementById("reportActions");
+          actions.style.display = "flex";
+          actions.style.gap = "16px";
+          actions.style.justifyContent = "center";
+          actions.style.marginTop = "24px";
+        })
+        .catch((err) => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-file-pdf"></i> Rapor Oluştur';
+          preview.innerHTML = `<div class="preview-placeholder"><div class="preview-icon">❌</div><p>Bağlantı hatası: ${err.message}</p></div>`;
+        });
+    });
+
+  document
+    .getElementById("downloadPdfBtn")
+    .addEventListener("click", function () {
+      const sehir = document.getElementById("reportCity").value;
+      const zemin = document.getElementById("reportSoil").value;
+      const yas = document.getElementById("reportAge").value;
+      const kat = document.getElementById("reportFloor").value;
+      const bulundugu_kat = document.getElementById("reportCurrentFloor").value;
+      const risk_level = currentRisk ? currentRisk.risk_level : "Bilinmiyor";
+
+      fetch("/download_pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sehir,
+          zemin,
+          yas,
+          kat,
+          bulundugu_kat,
+          risk_level,
+          fiyat: "Bilinmiyor",
+        }),
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.success) {
+            alert("✅ Rapor başarıyla oluşturuldu!\nDosya: " + data.filename);
+          } else {
+            alert("❌ Hata: " + data.error);
+          }
+        })
+        .catch((err) => alert("❌ Hata: " + err));
+    });
+</script>
+{% endblock %}

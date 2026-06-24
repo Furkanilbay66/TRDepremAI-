@@ -1,0 +1,106 @@
+{% extends "base.html" %} {% block title %}Hakkında - DepremAI{% endblock %} {%
+block content %}
+<section class="page-header premium-header">
+  <div class="container">
+    <h1 data-aos="fade-up">ℹ️ Hakkında</h1>
+    <p data-aos="fade-up" data-delay="100">
+      DepremAI projesi hakkında detaylı bilgiler
+    </p>
+  </div>
+</section>
+
+<section class="about-section premium-about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-card" data-aos="fade-up">
+        <div class="about-icon">🌍</div>
+        <h2>DepremAI Nedir?</h2>
+        <p>
+          Türkiye'deki binaların deprem riskini ve konut fiyatlarını tahmin eden
+          yapay zeka destekli bir sistemdir.
+        </p>
+        <p>
+          20+ şehir, 5 zemin sınıfı ve 8 farklı özellik kullanılarak eğitilen
+          model, gerçekçi risk analizi ve fiyat tahmini sunar.
+        </p>
+      </div>
+
+      <div class="about-card" data-aos="fade-up" data-delay="100">
+        <div class="about-icon">📊</div>
+        <h2>Veri Seti</h2>
+        <ul>
+          <li>📌 60.000+ bina verisi</li>
+          <li>📌 20+ Türkiye şehri</li>
+          <li>📌 5 zemin sınıfı</li>
+          <li>📌 Deprem riski ve fiyat verileri</li>
+        </ul>
+      </div>
+
+      <div class="about-card" data-aos="fade-up" data-delay="200">
+        <div class="about-icon">🧠</div>
+        <h2>Modeller</h2>
+        <ul>
+          <li>🌲 Risk Sınıflandırma (Random Forest)</li>
+          <li>💰 Fiyat Tahmini (Random Forest)</li>
+          <li>📈 Risk Modeli Doğruluğu: %92</li>
+          <li>📈 Fiyat Modeli R²: 0.89</li>
+        </ul>
+      </div>
+
+      <div class="about-card" data-aos="fade-up" data-delay="300">
+        <div class="about-icon">🛠️</div>
+        <h2>Teknolojiler</h2>
+        <ul>
+          <li>🐍 Python 3.11</li>
+          <li>🌶️ Flask (Web Framework)</li>
+          <li>🧠 Scikit-learn (Makine Öğrenmesi)</li>
+          <li>📊 Plotly (Görselleştirme)</li>
+          <li>🗺️ Folium (Harita)</li>
+          <li>📄 ReportLab (PDF Rapor)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="about-impact" data-aos="fade-up">
+      <h2>🌟 Toplumsal Etki</h2>
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="impact-icon">🏠</div>
+          <h3>Güvenli Konut</h3>
+          <p>
+            İnsanların deprem riski yüksek binalardan kaçınmasına yardımcı olur
+          </p>
+        </div>
+        <div class="impact-card">
+          <div class="impact-icon">📈</div>
+          <h3>Bilgiyle Yatırım</h3>
+          <p>Yatırımcılara risk ve fiyat dengesi hakkında bilgi sunar</p>
+        </div>
+        <div class="impact-card">
+          <div class="impact-icon">🏗️</div>
+          <h3>Kentsel Dönüşüm</h3>
+          <p>Riskli bölgelerin tespitine ve dönüşümüne katkı sağlar</p>
+        </div>
+        <div class="impact-card">
+          <div class="impact-icon">🧠</div>
+          <h3>Farkındalık</h3>
+          <p>Toplumda deprem bilincini artırır</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="developer-card" data-aos="fade-up">
+      <div class="developer-avatar">👨‍💻</div>
+      <div class="developer-info">
+        <h3>Furkan İlbay</h3>
+        <p>Makine Öğrenmesi & Full-Stack Geliştirici</p>
+        <div class="developer-socials">
+          <a href="#"><i class="fab fa-github"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
